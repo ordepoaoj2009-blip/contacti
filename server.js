@@ -9,7 +9,7 @@ if (!fs.existsSync(file)) fs.writeFileSync(file,'[]');
 const read = () => JSON.parse(fs.readFileSync(file,'utf8'));
 const save = rows => {fs.writeFileSync(file+'.tmp',JSON.stringify(rows,null,2));fs.renameSync(file+'.tmp',file);};
 app.use(express.json({limit:'16kb'}));
-app.use(express.static(path.join(__dirname,'public')));
+app.use(express.static(__dirname));
 app.get('/api/health',(_,res)=>res.json({status:'ok'}));
 app.get('/api/chamados',(_,res)=>res.json(read()));
 app.post('/api/chamados',(req,res)=>{const {titulo,descricao,prioridade}=req.body||{};if(typeof titulo!=='string'||!titulo.trim()||titulo.length>120||typeof descricao!=='string'||!descricao.trim()||descricao.length>1000||!['Baixa','Média','Alta'].includes(prioridade))return res.status(400).json({erro:'Dados inválidos'});const rows=read();const item={id:randomUUID(),titulo:titulo.trim(),descricao:descricao.trim(),prioridade,status:'Aberto',criadoEm:new Date().toISOString()};rows.unshift(item);save(rows);res.status(201).json(item);});
